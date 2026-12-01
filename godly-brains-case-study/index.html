@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Godly Brains – UI/UX and mobile development case study by Samuel Oluokun</title>
+<meta name="description" content="Case study: designing and building Godly Brains, an offline-first reading and community app for campus chapters, in React Native, Expo and Supabase.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Case Study: Godly Brains, a reading and community app for campus chapters">
+<meta property="og:description" content="UI/UX and mobile development case study by Samuel Oluokun: offline reading, daily devotionals, forums, events and live audio rooms.">
+<meta property="og:url" content="https://psalm623.github.io/godly-brains-case-study/">
+<meta property="og:image" content="https://psalm623.github.io/godly-brains-case-study/img/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Palette follows the Godly Brains brand guidelines: Royal Purple, Candy Lilac, Charcoal, Blush Mist */
+:root{
+  --ink:#2D2D2D; --body:#45404B; --muted:#6E6578;
+  --paper:#FDEEFF; --surface:#FFFFFF; --deep:#31005B;
+  --lilac:#F4ACFF; --soft:#F9D6FF; --line:#EED3F3; --on-deep:#FDEEFF; --on-deep-muted:#D9BFEA;
+  --accent:#31005B;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#FDEEFF; --body:#E3D3EC; --muted:#B9A5C7;
+    --paper:#16002B; --surface:#22073D; --deep:#0E001C;
+    --soft:#3A1563; --line:#3A1C58; --on-deep:#FDEEFF; --on-deep-muted:#CDB3DE;
+    --accent:#F4ACFF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#FDEEFF; --body:#E3D3EC; --muted:#B9A5C7;
+  --paper:#16002B; --surface:#22073D; --deep:#0E001C;
+  --soft:#3A1563; --line:#3A1C58; --on-deep:#FDEEFF; --on-deep-muted:#CDB3DE;
+  --accent:#F4ACFF; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--body);font:400 1.0625rem/1.65 "Public Sans","Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:"Helvetica Neue","Public Sans",system-ui,sans-serif;color:var(--ink);margin:0;line-height:1.1;letter-spacing:-0.015em;font-weight:800}
+p{margin:0 0 1em}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--lilac);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.prose{max-width:64ch}
+.serif{font-family:Merriweather,Georgia,serif}
+
+/* Hero */
+.hero{background:var(--deep);color:var(--on-deep);padding:56px 0 0;overflow:hidden;position:relative}
+.back{display:inline-block;color:var(--on-deep-muted);text-decoration:none;font-size:.95rem;margin-bottom:36px}
+.back:hover{color:var(--on-deep)}
+.byline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.95rem;color:var(--on-deep-muted);margin-bottom:28px}
+.byline strong{color:var(--on-deep);font-weight:600}
+.chip{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--lilac);color:#31005B;border-radius:999px;padding:4px 12px}
+.hero h1{color:var(--on-deep);font-size:clamp(2.4rem,6vw,4.4rem);max-width:15ch;letter-spacing:-0.03em}
+.hero .lede{font-size:clamp(1.1rem,1.6vw,1.3rem);color:var(--on-deep-muted);max-width:54ch;margin:24px 0 32px}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:44px}
+.jump a{text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px;background:var(--lilac);color:#31005B}
+.jump a.ghost{background:transparent;color:var(--on-deep);border:1.5px solid rgba(244,172,255,.55)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.14);margin:0}
+.facts div{padding:20px 20px 24px 0}
+.facts dt{font-size:.85rem;color:var(--on-deep-muted);margin-bottom:4px}
+.facts dd{margin:0;color:var(--on-deep);font-weight:600}
+.shapes{position:absolute;right:-60px;top:-40px;width:340px;opacity:.12;pointer-events:none}
+.phones{display:flex;gap:22px;justify-content:center;align-items:flex-end;margin-top:36px}
+.phones img{width:min(260px,30vw);border-radius:22px 22px 0 0;border:6px solid #1A0033;border-bottom:0;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.phones img:nth-child(2){width:min(300px,34vw)}
+
+section{padding:88px 0}
+section h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin-bottom:24px;max-width:24ch}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.callout{background:var(--surface);border-left:4px solid var(--lilac);padding:24px 28px;border-radius:0 12px 12px 0}
+.callout h3{font-size:1.15rem;margin-bottom:8px}
+.callout p:last-child{margin:0}
+.quote{font:italic 400 clamp(1.2rem,2vw,1.5rem)/1.55 Merriweather,Georgia,serif;color:var(--ink);max-width:40ch;margin:0}
+
+/* Part divider */
+.part{background:var(--deep);color:var(--on-deep);padding:56px 0}
+.part h2{color:var(--on-deep);margin:0;max-width:none}
+.part p{color:var(--on-deep-muted);margin:12px 0 0;max-width:60ch}
+.part .num{font:700 .85rem "Public Sans",sans-serif;letter-spacing:.14em;color:var(--lilac);text-transform:uppercase;margin-bottom:10px}
+
+/* Users */
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.people article{background:var(--surface);border-radius:16px;padding:24px;border:1px solid var(--line)}
+.people h3{font-size:1.15rem;margin-bottom:6px}
+.people .who{font-size:.85rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.people p{margin:0;font-size:.98rem}
+
+/* Screens */
+.screens{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.feature{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.feature:first-of-type{border-top:0}
+.feature:nth-of-type(even){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.feature:nth-of-type(even) .copy{order:2}
+.tag{display:inline-block;font-size:.85rem;font-weight:700;color:#31005B;background:var(--lilac);border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.feature h3{font-size:clamp(1.4rem,2.4vw,1.85rem);margin-bottom:16px}
+.feature ul{padding-left:1.1em;margin:0}
+.feature li{margin-bottom:8px}
+.duo{display:flex;gap:18px;justify-content:center}
+.phone{margin:0;flex:1;max-width:280px}
+.phone img{border-radius:26px;border:7px solid #1A0033;box-shadow:0 24px 60px rgba(49,0,91,.22);width:100%}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:12px;text-align:center}
+
+/* Brand system */
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:32px 0}
+.swatch{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.swatch i{display:block;height:96px}
+.swatch div{padding:12px 14px;font-size:.9rem}
+.swatch b{display:block;color:var(--ink)}
+.type{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.type div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.type .sample1{font:800 2.2rem/1.1 "Helvetica Neue","Public Sans",sans-serif;color:var(--ink);margin:6px 0}
+.type .sample2{font:italic 400 1.5rem/1.4 Merriweather,Georgia,serif;color:var(--ink);margin:6px 0}
+
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:40px}
+.decisions article{padding-top:20px;border-top:2px solid var(--lilac)}
+.decisions h3{font-size:1.2rem;margin-bottom:8px}
+.decisions p{margin:0}
+
+/* Engineering */
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 32px;padding:0;list-style:none}
+.stack li{font:600 .9rem "Public Sans",sans-serif;padding:6px 12px;border-radius:8px;background:var(--soft);color:var(--ink)}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);margin-top:32px}
+.arch > div{padding:24px;border-left:1px solid var(--line)}
+.arch > div:first-child{border-left:0}
+.arch h3{font-size:1.05rem;margin-bottom:10px}
+.arch ul{margin:0;padding-left:1.1em;font-size:.95rem}
+.arch li{margin-bottom:6px}
+.arch .layer{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.problems{display:grid;gap:0;margin-top:36px}
+.problems article{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;padding:26px 0;border-top:1px solid var(--line)}
+.problems h3{font-size:1.15rem}
+.problems .hint{font-size:.85rem;color:var(--muted);margin-top:6px}
+.problems p{margin:0}
+code{font:500 .88em ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+.status{background:var(--deep);color:var(--on-deep)}
+.status h2{color:var(--on-deep)}
+.status p{color:var(--on-deep-muted)}
+.next{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.next li{border-top:2px solid var(--lilac);padding-top:16px}
+.next strong{display:block;font:800 1.15rem/1.2 "Helvetica Neue","Public Sans",sans-serif;color:var(--on-deep);margin-bottom:6px}
+.next span{color:var(--on-deep-muted);font-size:.98rem}
+.learned{margin-top:64px;padding-top:40px;border-top:1px solid rgba(255,255,255,.14)}
+.learned blockquote{margin:0;font:italic 400 clamp(1.2rem,2.2vw,1.6rem)/1.5 Merriweather,Georgia,serif;color:var(--on-deep);max-width:40ch}
+
+footer{padding:40px 0 56px;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+@media (max-width:860px){
+  .split,.feature,.feature:nth-of-type(even),.decisions,.people,.type,.problems article,.arch{grid-template-columns:1fr;gap:28px}
+  .arch{gap:0}.arch > div{border-left:0;border-top:1px solid var(--line)}.arch > div:first-child{border-top:0}
+  .problems article{gap:8px}
+  .feature:nth-of-type(even) .copy{order:0}
+  .facts,.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .next{grid-template-columns:1fr}
+  section{padding:64px 0}
+  .phones img:not(:nth-child(2)){display:none}.phones img:nth-child(2){width:min(300px,78vw)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .phones{animation:rise .9s cubic-bezier(.2,.7,.2,1) .15s both}
+  @keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="shapes" viewBox="0 0 200 140" aria-hidden="true"><g fill="#F4ACFF"><path d="M34 0h62v66H34A33 33 0 0 1 34 0z"/><path d="M104 0h62a33 33 0 0 1 0 66h-62z"/><path d="M0 74h66a33 33 0 0 1 0 66H0z"/><path d="M104 74h62a33 33 0 0 1 0 66h-62z"/></g></svg>
+  <div class="wrap">
+    <a class="back" href="https://psalm623.github.io/#work">← Back to portfolio</a>
+    <div class="byline"><span class="chip">UI/UX design</span><span class="chip">Mobile development</span><span><strong>Samuel Oluokun</strong> · Case study</span></div>
+    <h1>A reading community that fits in a student's pocket</h1>
+    <p class="lede">Godly Brains is a ministry that helps young people discover their purpose, develop their leadership and live with biblical integrity, largely through reading together in campus chapters. I designed and built its mobile app: an offline-first library, daily devotionals, chapter forums, events with live audio rooms, and tools for leaders.</p>
+    <div class="jump">
+      <a href="#design">Read the design story</a>
+      <a class="ghost" href="#engineering">Read the engineering story</a>
+    </div>
+    <dl class="facts">
+      <div><dt>My role</dt><dd>Product designer &amp; mobile developer</dd></div>
+      <div><dt>Platform</dt><dd>Android (iOS-ready), React Native</dd></div>
+      <div><dt>Audience</dt><dd>Students in campus chapters, leaders, admins</dd></div>
+      <div><dt>Status</dt><dd>Feature-complete, in testing</dd></div>
+    </dl>
+    <div class="phones" aria-hidden="true">
+      <img src="img/library.jpg" alt="">
+      <img src="img/home.jpg" alt="">
+      <img src="img/community.jpg" alt="">
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap split">
+    <div class="prose">
+      <p class="eyebrow">The problem</p>
+      <h2>Reading together breaks down between meetings</h2>
+      <p>Godly Brains chapters meet on campuses to read and discuss books. Between meetings, the reading itself happened in scattered places: PDFs forwarded in WhatsApp groups, devotionals posted as images, announcements lost in busy chats, and no way for a leader to see who was keeping up.</p>
+      <p>Students also read on modest Android phones with patchy, expensive data, so anything that only worked online would fail the people it was meant to serve.</p>
+    </div>
+    <div class="callout">
+      <h3>Design goal</h3>
+      <p>Give every member one calm place to <strong>read</strong>, <strong>reflect</strong> and <strong>talk</strong> with their chapter, that keeps working without a connection, and give leaders simple tools to run their chapter without technical help.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Who it's for</p>
+    <h2>Three kinds of people, three levels of access</h2>
+    <div class="people">
+      <article><p class="who">Member</p><h3>The student reader</h3><p>Wants to download this month's book, read a few pages between lectures, see today's devotional, and know when the next meeting is. Often offline.</p></article>
+      <article><p class="who">Chapter admin</p><h3>The campus leader</h3><p>Coordinates one chapter: schedules meetings, hosts audio sessions, sees their members' reading and keeps the chapter's discussions healthy. Shouldn't see or change other chapters.</p></article>
+      <article><p class="who">Super admin</p><h3>The ministry team</h3><p>Curates the library and the daily devotionals for everyone, runs ministry-wide events, manages roles and lists books from the Godly Brains Resource Centre.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="part" id="design">
+  <div class="wrap">
+    <p class="num">Part one</p>
+    <h2>UI/UX design</h2>
+    <p>Turning the ministry's habits (read, reflect, gather) into a five-tab app with a clear daily rhythm.</p>
+  </div>
+</div>
+
+<section style="padding-bottom:56px">
+  <div class="wrap split">
+    <div class="prose">
+      <p class="eyebrow">Structure</p>
+      <h2>Five tabs, one daily rhythm</h2>
+      <p>I organised the app around what a member does on a normal day, not around the database. <strong>Home</strong> answers "what should I do today?", <strong>Library</strong> is for reading, <strong>Community</strong> is for talking and gathering, <strong>Resources</strong> is the ministry's bookshop, and <strong>Profile</strong> holds personal settings and, for leaders, their tools.</p>
+      <p>Android's bottom bar comfortably fits five destinations, so lower-frequency screens like reading progress live one tap away from Home and Profile instead of crowding the bar.</p>
+    </div>
+    <div class="callout">
+      <h3>Every tab is labelled</h3>
+      <p>Early builds showed icons only on unselected tabs. For an audience that includes first-time app users, every tab now keeps its label visible at all times. Recognition beats recall.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screens">
+  <div class="wrap">
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Home</span>
+        <h3>Start every visit with the Word</h3>
+        <ul>
+          <li>The <strong>Word for Today</strong> card leads the screen: the day's scripture set in Merriweather italic on Royal Purple, with one clear action, "Read devotional".</li>
+          <li>Streak, badges and pages read sit right below as quiet, tappable stats, motivating without nagging.</li>
+          <li>The next event and the book you're reading follow, so the two most likely next steps are always one tap away.</li>
+        </ul>
+      </div>
+      <div class="duo">
+        <figure class="phone"><img src="img/home.jpg" alt="Home screen with a greeting, the GB logo, a purple Word for Today card quoting Romans 12:2, reading stats and the next event"><figcaption>Home</figcaption></figure>
+        <figure class="phone"><img src="img/devotional.jpg" alt="Devotional screen titled Renewed, Not Conformed, with the scripture in a purple panel, body text in a serif typeface and a prayer box"><figcaption>Daily devotional</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Library &amp; reader</span>
+        <h3>Download once, read anywhere</h3>
+        <ul>
+          <li>Each book has one primary action that changes with its state: <em>Download to read offline</em>, then <em>Continue reading</em>.</li>
+          <li>"Continue reading" sits at the top of the Library with a progress bar, so returning readers never hunt for their place.</li>
+          <li>The reader is distraction-free: a slim header with Done and Bookmark, and a page counter with percentage at the bottom.</li>
+        </ul>
+      </div>
+      <div class="duo">
+        <figure class="phone"><img src="img/bookdetail.jpg" alt="Book details for The Pilgrim's Progress showing page 1 of 96, a Continue reading button, Remove download and Discuss this book"><figcaption>Book details</figcaption></figure>
+        <figure class="phone"><img src="img/reader.jpg" alt="PDF reader showing the first page of The Pilgrim's Progress with Done and Bookmark controls and a page counter"><figcaption>Offline reader</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Progress</span>
+        <h3>Reward the habit, not the binge</h3>
+        <ul>
+          <li>A day counts once you've read for five minutes, a goal small enough to hit between lectures.</li>
+          <li>The weekly chart fills in each day you met the goal; today is outlined so you can see what's left.</li>
+          <li>Every 7-day run earns a streak freeze that covers one missed day, so a single busy day doesn't wipe out weeks of effort.</li>
+          <li>Locked badges show exactly what unlocks them, turning the next milestone into a clear goal.</li>
+        </ul>
+      </div>
+      <div class="duo">
+        <figure class="phone"><img src="img/progress.jpg" alt="Progress screen with a streak card, a weekly reading chart, totals for time, pages and books, and badges"><figcaption>Progress &amp; badges</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Community</span>
+        <h3>Make it obvious who can see what</h3>
+        <ul>
+          <li>Boards are grouped by audience, not by topic: <strong>All chapters</strong> first, then <strong>Your chapter only</strong> (marked with a lock), then a board for every book.</li>
+          <li>The Godly Brains Open Forum is visually featured so new members find the ministry-wide conversation first.</li>
+          <li>Events show the date in a two-tone calendar block and a single, three-way RSVP: Going, Maybe, Can't go.</li>
+        </ul>
+      </div>
+      <div class="duo">
+        <figure class="phone"><img src="img/community.jpg" alt="Community screen with upcoming events, an All chapters section featuring the Godly Brains Open Forum, and a Your chapter only section"><figcaption>Community</figcaption></figure>
+        <figure class="phone"><img src="img/event.jpg" alt="Event screen for a monthly book review with venue, attendance, linked book and Going, Maybe, Can't go buttons"><figcaption>Event &amp; RSVP</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Roles</span>
+        <h3>Leader tools that appear only for leaders</h3>
+        <ul>
+          <li>Members never see admin clutter. Leaders get a "Leader tools" group on their Profile, and only the tools their role allows.</li>
+          <li>A chapter admin sees "My chapter members"; a super admin sees "All members" and can change roles in one tap.</li>
+          <li>The Resource Centre lists the ministry's books with a direct path to order them on the Godly Brains bookhub.</li>
+        </ul>
+      </div>
+      <div class="duo">
+        <figure class="phone"><img src="img/profile.jpg" alt="Profile screen for a super admin with chapter details and leader tools: manage books, manage devotionals, new event, all members, review reports"><figcaption>Profile &amp; leader tools</figcaption></figure>
+        <figure class="phone"><img src="img/resources.jpg" alt="Resource Centre screen with a purple bookhub banner and a button to visit the bookhub to order"><figcaption>Resource Centre</figcaption></figure>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Visual system</p>
+    <h2>Following the Godly Brains brand guidelines</h2>
+    <p class="prose">Midway through the project the ministry released new brand guidelines and a new GB monogram. I rebuilt the app's colour tokens, typography and icons to follow them exactly, which was quick because every colour in the app already came from a single theme file.</p>
+    <div class="swatches">
+      <div class="swatch"><i style="background:#31005B"></i><div><b>Royal Purple</b>#31005B · cards, emphasis</div></div>
+      <div class="swatch"><i style="background:#F4ACFF"></i><div><b>Candy Lilac</b>#F4ACFF · actions, selection</div></div>
+      <div class="swatch"><i style="background:#2D2D2D"></i><div><b>Charcoal</b>#2D2D2D · text</div></div>
+      <div class="swatch"><i style="background:#FDEEFF"></i><div><b>Blush Mist</b>#FDEEFF · backgrounds</div></div>
+    </div>
+    <div class="type">
+      <div><p class="eyebrow" style="margin:0">Primary · Helvetica Neue</p><p class="sample1">Read. Reflect. Lead.</p><p style="margin:0;font-size:.95rem">Interface text, headings and labels.</p></div>
+      <div><p class="eyebrow" style="margin:0">Secondary · Merriweather</p><p class="sample2">“Be ye transformed by the renewing of your mind.”</p><p style="margin:0;font-size:.95rem">Scripture, devotionals and long-form reading.</p></div>
+    </div>
+    <div class="decisions">
+      <article><h3>Lilac needs purple, not white</h3><p>Candy Lilac is a light colour. White text on it fails contrast, so every lilac surface carries Royal Purple text, and white text only ever sits on purple.</p></article>
+      <article><h3>Serif for the Word, sans for the app</h3><p>Merriweather marks anything meant to be read slowly (scripture, devotionals, prayers), so the type itself signals "pause here".</p></article>
+      <article><h3>Brand shapes as quiet texture</h3><p>The four rounded segments of the GB monogram appear faintly on purple feature cards, echoing the identity without competing with content.</p></article>
+      <article><h3>Logo rules respected</h3><p>The lilac logo is used on dark backgrounds, and the app icon is the purple mark on lilac, exactly as the guidelines specify.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="part" id="engineering">
+  <div class="wrap">
+    <p class="num">Part two</p>
+    <h2>Mobile development</h2>
+    <p>Building an offline-first React Native app on Supabase, with security enforced in the database rather than trusted to the client.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Stack</p>
+    <h2>A small stack that does a lot</h2>
+    <ul class="stack">
+      <li>React Native</li><li>Expo SDK &amp; Expo Router</li><li>TypeScript</li><li>React Query</li><li>Supabase (Postgres, Auth, Storage, Realtime)</li><li>Row-level security</li><li>Edge Functions (Deno)</li><li>pg_cron</li><li>Expo Notifications</li><li>LiveKit (WebRTC audio)</li><li>react-native-pdf</li>
+    </ul>
+    <div class="arch">
+      <div>
+        <p class="layer">On the device</p>
+        <h3>Works offline first</h3>
+        <ul><li>Books saved to app storage, read without a connection</li><li>Reading progress, bookmarks and reflections queued locally</li><li>Cached data shown instantly; refreshed when online</li></ul>
+      </div>
+      <div>
+        <p class="layer">In the database</p>
+        <h3>Rules live in Postgres</h3>
+        <ul><li>Row-level security on every table</li><li>Roles: member, chapter admin, super admin</li><li>Streaks, badges and rate limits computed on the server</li></ul>
+      </div>
+      <div>
+        <p class="layer">Server-side</p>
+        <h3>Jobs &amp; real-time</h3>
+        <ul><li>Push notifications sent from a queue by an Edge Function</li><li>Scheduled reminders with pg_cron</li><li>LiveKit tokens issued per event, per role</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Hard problems</p>
+    <h2>What I had to solve</h2>
+    <div class="problems">
+      <article>
+        <div><h3>Progress that syncs without losing pages</h3><p class="hint">Offline-first sync</p></div>
+        <p>Every page turn is written to a local queue and pushed to the server when the phone is back online. The server keeps whichever update is newest, so reading on two devices, or offline for days, never rolls someone's place backwards.</p>
+      </article>
+      <article>
+        <div><h3>Streaks you can't fake</h3><p class="hint">Server-side validation</p></div>
+        <p>Reading sessions are checked for plausibility on the server before they count towards streaks and badges, and streak "freezes" are granted by the database, not the app. The leaderboard stays fair even if a client is tampered with.</p>
+      </article>
+      <article>
+        <div><h3>Opening the app with no signal</h3><p class="hint">Resilient startup</p></div>
+        <p>With an expired session and no connection, the auth library waited indefinitely and the app showed a blank screen. I added a short timeout that falls back to the stored session and a cached profile, so the app opens straight into the library offline.</p>
+      </article>
+      <article>
+        <div><h3>Chapter admins who only see their chapter</h3><p class="hint">Role-based access in SQL</p></div>
+        <p>Permissions are enforced with row-level security and <code>security definer</code> helper functions, so a chapter admin can only create events for, and list members of, their own chapter. Even a modified app can't reach another chapter's data. I verified each rule with rolled-back SQL tests.</p>
+      </article>
+      <article>
+        <div><h3>Live audio rooms inside the app</h3><p class="hint">WebRTC with LiveKit</p></div>
+        <p>An Edge Function issues short-lived LiveKit tokens with permissions based on the user's role and the event, so hosts can mute or remove participants and members join muted. Getting it right on Android meant configuring the audio session before connecting and requesting microphone permission explicitly.</p>
+      </article>
+      <article>
+        <div><h3>Notifications that respect people</h3><p class="hint">Push pipeline</p></div>
+        <p>Database triggers queue notifications (new events, replies, reminders). An Edge Function sends them through Expo's push service, and members control each type from their settings. A local daily reading reminder works without the server at all.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="status">
+  <div class="wrap">
+    <p class="eyebrow" style="color:var(--lilac)">Where it stands</p>
+    <h2>Feature-complete and in testing</h2>
+    <p class="prose">The Android release build is being tested on members' phones, including fully offline use. The next steps are about getting it into members' hands and learning from real use.</p>
+    <ul class="next">
+      <li><strong>Launch on Android</strong><span>Publish to Google Play with production signing and push notifications enabled.</span></li>
+      <li><strong>iOS release</strong><span>The codebase is cross-platform; the iOS build needs Apple signing and device testing.</span></li>
+      <li><strong>Measure and iterate</strong><span>Track reading streaks, forum activity and event turnout to see what helps chapters read together.</span></li>
+    </ul>
+    <div class="learned">
+      <p class="eyebrow" style="color:var(--lilac)">What I learned</p>
+      <blockquote>Designing for students on patchy data changed every decision. Offline wasn't a feature to add later; it shaped the structure of the app, the data model and even the order of the buttons.</blockquote>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Samuel Oluokun</span>
+    <a href="https://psalm623.github.io/#work">← More work</a>
+  </div>
+</footer>
+
+</body>
+</html>
