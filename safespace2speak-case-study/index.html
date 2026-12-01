@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>safespace2speak – UI/UX and full-stack development case study by Samuel Oluokun</title>
+<meta name="description" content="Case study: designing and building safespace2speak, an anonymous emotional support platform for Nigerian teens and young adults, in React, Express and PostgreSQL.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Case Study: safespace2speak, emotional support for young people">
+<meta property="og:description" content="UI/UX and full-stack case study by Samuel Oluokun: anonymous accounts, mood and journal tools, peer support rooms, private counselling chat and crisis support, designed around safety and trust.">
+<meta property="og:url" content="https://psalm623.github.io/safespace2speak-case-study/">
+<meta property="og:image" content="https://psalm623.github.io/safespace2speak-case-study/img/dashboard.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/ss2s-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Palette follows the safespace2speak brand: coral, sky, heart peach, navy */
+:root{
+  --ink:#102237; --body:#3A4A5E; --muted:#5E6E82;
+  --paper:#F6FBFE; --surface:#FFFFFF; --deep:#102237;
+  --coral:#FE907B; --coral-strong:#B8432F; --sky:#9BDBFD; --peach:#FAD6CB;
+  --soft:#EAF6FD; --line:#DDEBF4; --on-deep:#FFFFFF; --on-deep-muted:#BFD3E6;
+  --accent:#B8432F;
+  color-scheme:light; box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#F2F7FC; --body:#C9D6E3; --muted:#94A5B8;
+    --paper:#0A1624; --surface:#11202F; --deep:#07111C;
+    --soft:#18304A; --line:#1F3650; --accent:#FFA898; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#F2F7FC; --body:#C9D6E3; --muted:#94A5B8;
+  --paper:#0A1624; --surface:#11202F; --deep:#07111C;
+  --soft:#18304A; --line:#1F3650; --accent:#FFA898; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--body);font:400 1.0625rem/1.65 "Figtree","Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:"Outfit","Figtree",sans-serif;color:var(--ink);margin:0;line-height:1.1;letter-spacing:-0.02em;font-weight:700}
+p{margin:0 0 1em}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.prose{max-width:64ch}
+
+.hero{background:radial-gradient(900px 500px at 0% 0%,#1E4A6E 0%,transparent 60%),radial-gradient(800px 500px at 100% 20%,#6B3A3A 0%,transparent 60%),#102237;color:var(--on-deep);padding:56px 0 0;overflow:hidden;position:relative}
+.back{display:inline-block;color:var(--on-deep-muted);text-decoration:none;font-size:.95rem;margin-bottom:36px}
+.back:hover{color:var(--on-deep)}
+.byline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.95rem;color:var(--on-deep-muted);margin-bottom:28px}
+.byline strong{color:var(--on-deep);font-weight:600}
+.chip{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--coral);color:#102237;border-radius:999px;padding:4px 12px}
+.chip.sky{background:var(--sky)}
+.brandrow{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.brandrow img{width:52px;height:52px;border-radius:14px;background:#fff;padding:6px}
+.brandrow span{font-family:"Outfit",sans-serif;font-weight:800;font-size:1.3rem}
+.brandrow span b{color:var(--coral);font-weight:800}
+.hero h1{color:var(--on-deep);font-size:clamp(2.4rem,6vw,4.4rem);max-width:15ch;letter-spacing:-0.03em}
+.hero h1 em{font-style:normal;color:var(--coral)}
+.hero .lede{font-size:clamp(1.1rem,1.6vw,1.3rem);color:var(--on-deep-muted);max-width:60ch;margin:24px 0 32px}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:44px}
+.jump a{text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px;background:var(--coral);color:#102237}
+.jump a.ghost{background:transparent;color:var(--on-deep);border:1.5px solid rgba(255,255,255,.45)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.18);margin:0}
+.facts div{padding:20px 20px 24px 0}
+.facts dt{font-size:.85rem;color:var(--on-deep-muted);margin-bottom:4px}
+.facts dd{margin:0;color:var(--on-deep);font-weight:600}
+.showcase{position:relative;margin-top:36px;display:flex;justify-content:center;align-items:flex-end}
+.browser{background:#0B1826;border-radius:14px 14px 0 0;padding:10px 10px 0;box-shadow:0 30px 80px rgba(0,0,0,.45);width:min(860px,100%)}
+.browser .dots{display:flex;gap:6px;padding:2px 4px 10px}
+.browser .dots i{width:10px;height:10px;border-radius:50%;background:#2E4258}
+.browser img{border-radius:6px 6px 0 0}
+.showcase .mobile{position:absolute;right:max(0px,calc(50% - 520px));bottom:0;width:min(210px,24vw);border-radius:26px 26px 0 0;border:7px solid #0B1826;border-bottom:0;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+
+section{padding:88px 0}
+section h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin-bottom:24px;max-width:26ch}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.callout{background:var(--surface);border-left:4px solid var(--coral);padding:24px 28px;border-radius:0 12px 12px 0}
+.callout h3{font-size:1.15rem;margin-bottom:8px}
+.callout p:last-child{margin:0}
+
+.part{background:var(--deep);color:var(--on-deep);padding:56px 0}
+.part h2{color:var(--on-deep);margin:0;max-width:none}
+.part p{color:var(--on-deep-muted);margin:12px 0 0;max-width:62ch}
+.part .num{font-weight:700;font-size:.85rem;letter-spacing:.14em;color:var(--coral);text-transform:uppercase;margin-bottom:10px}
+
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
+.people article{background:var(--surface);border-radius:16px;padding:22px;border:1px solid var(--line)}
+.people h3{font-size:1.08rem;margin-bottom:6px}
+.people .who{font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.people p{margin:0;font-size:.96rem}
+
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:36px;counter-reset:step;padding:0}
+.flow li{list-style:none;padding:18px 18px 0 0;border-top:3px solid var(--sky);position:relative}
+.flow li:last-child{border-top-color:var(--coral)}
+.flow b{display:block;color:var(--ink);font-size:1.02rem;margin-bottom:4px}
+.flow span{font-size:.94rem}
+.flow li::before{counter-increment:step;content:counter(step);position:absolute;top:-15px;left:0;width:26px;height:26px;border-radius:50%;background:var(--sky);color:#102237;font:700 .8rem/26px "Figtree",sans-serif;text-align:center}
+.flow li:last-child::before{background:var(--coral)}
+
+.screens{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.feature{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.feature:first-of-type{border-top:0}
+.feature:nth-of-type(even){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.feature:nth-of-type(even) .copy{order:2}
+.tag{display:inline-block;font-size:.85rem;font-weight:700;color:#102237;background:var(--peach);border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.feature h3{font-size:clamp(1.4rem,2.4vw,1.85rem);margin-bottom:16px}
+.feature ul{padding-left:1.1em;margin:0}
+.feature li{margin-bottom:8px}
+.shot{margin:0}
+.shot .frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(16,34,55,.14);background:#fff}
+.shot .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#EEF5FA;border-bottom:1px solid #DDEBF4}
+.shot .bar i{width:9px;height:9px;border-radius:50%;background:#C3D5E4}
+.shot .bar em{font-style:normal;font-size:.78rem;color:#5E6E82;margin-left:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:end}
+.phone{margin:0}
+.phone img{border-radius:24px;border:6px solid #0B1826;box-shadow:0 24px 60px rgba(16,34,55,.2)}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:12px;text-align:center}
+
+.review{display:grid;margin-top:36px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.review > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);border-top:1px solid var(--line)}
+.review > div:first-child{border-top:0;background:var(--soft);font-weight:700;color:var(--ink);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.review > div > *{padding:16px 20px;margin:0}
+.review > div > *:first-child{border-right:1px solid var(--line)}
+
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:32px 0}
+.swatch{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.swatch i{display:block;height:96px}
+.swatch div{padding:12px 14px;font-size:.9rem}
+.swatch b{display:block;color:var(--ink)}
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:40px}
+.decisions article{padding-top:20px;border-top:2px solid var(--coral)}
+.decisions h3{font-size:1.2rem;margin-bottom:8px}
+.decisions p{margin:0}
+
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 32px;padding:0;list-style:none}
+.stack li{font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:8px;background:var(--soft);color:var(--ink)}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);margin-top:32px}
+.arch > div{padding:24px;border-left:1px solid var(--line)}
+.arch > div:first-child{border-left:0}
+.arch h3{font-size:1.05rem;margin-bottom:10px}
+.arch ul{margin:0;padding-left:1.1em;font-size:.95rem}
+.arch li{margin-bottom:6px}
+.arch .layer{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.diagram{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram text{font-family:"Figtree",sans-serif;fill:var(--ink)}
+.diagram .sub{fill:var(--muted);font-size:12px}
+.diagram .box{fill:var(--soft);stroke:var(--line)}
+.diagram .hl{fill:#102237}
+.diagram .hlt{fill:#fff}
+.diagram .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
+.problems{display:grid;margin-top:36px}
+.problems article{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;padding:26px 0;border-top:1px solid var(--line)}
+.problems h3{font-size:1.15rem}
+.problems .hint{font-size:.85rem;color:var(--muted);margin-top:6px}
+.problems p{margin:0}
+code{font:500 .88em ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:5px;color:var(--ink)}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:40px}
+.numbers div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.numbers b{display:block;font-family:"Outfit",sans-serif;font-size:2rem;color:var(--ink);letter-spacing:-.02em}
+.numbers span{font-size:.92rem}
+
+.status{background:var(--deep);color:var(--on-deep)}
+.status h2{color:var(--on-deep)}
+.status p{color:var(--on-deep-muted)}
+.next{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.next li{border-top:2px solid var(--coral);padding-top:16px}
+.next strong{display:block;font-family:"Outfit",sans-serif;font-weight:700;font-size:1.15rem;line-height:1.2;color:var(--on-deep);margin-bottom:6px}
+.next span{color:var(--on-deep-muted);font-size:.98rem}
+.learned{margin-top:64px;padding-top:40px;border-top:1px solid rgba(255,255,255,.14)}
+.learned blockquote{margin:0;font-family:"Outfit",sans-serif;font-weight:600;font-size:clamp(1.2rem,2.2vw,1.6rem);line-height:1.5;color:var(--on-deep);max-width:44ch}
+
+footer{padding:40px 0 56px;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+@media (max-width:860px){
+  .split,.feature,.feature:nth-of-type(even),.decisions,.problems article,.arch{grid-template-columns:1fr;gap:28px}
+  .people,.numbers,.facts,.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:1fr;gap:26px}
+  .arch{gap:0}.arch > div{border-left:0;border-top:1px solid var(--line)}.arch > div:first-child{border-top:0}
+  .problems article{gap:8px}
+  .feature:nth-of-type(even) .copy{order:0}
+  .next{grid-template-columns:1fr}
+  .review > div{grid-template-columns:1fr}.review > div > *:first-child{border-right:0;padding-bottom:0}
+  section{padding:64px 0}
+  .showcase .mobile{display:none}
+}
+@media (max-width:520px){.people,.numbers{grid-template-columns:1fr}.pair{grid-template-columns:1fr;max-width:280px;margin:0 auto}}
+@media (prefers-reduced-motion:no-preference){
+  .showcase{animation:rise .9s cubic-bezier(.2,.7,.2,1) .15s both}
+  @keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="https://psalm623.github.io/#work">← Back to portfolio</a>
+    <div class="byline"><span class="chip">UI/UX design</span><span class="chip sky">Full-stack development</span><span><strong>Samuel Oluokun</strong> · Case study</span></div>
+    <div class="brandrow"><img src="img/ss2s-mark.svg" alt=""><span>safespace<b>2</b>speak</span></div>
+    <h1>We listen, <em>we don't judge</em></h1>
+    <p class="lede">safespace2speak is an emotional support platform for Nigerian teens and young adults. I designed and built it end to end: anonymous accounts, daily mood check-ins and a private journal, peer support rooms, booking and private chat with counsellors, and a crisis page anyone can open without signing up. Every part of it is designed around one question: will someone who is struggling feel safe here?</p>
+    <div class="jump">
+      <a href="#design">Read the design story</a>
+      <a class="ghost" href="#engineering">Read the engineering story</a>
+    </div>
+    <dl class="facts">
+      <div><dt>My role</dt><dd>Product designer &amp; full-stack developer</dd></div>
+      <div><dt>Platform</dt><dd>Responsive web app, phone first</dd></div>
+      <div><dt>Audience</dt><dd>Teens, young adults, counsellors, a small admin team</dd></div>
+      <div><dt>Status</dt><dd>Live, preparing a controlled pilot</dd></div>
+    </dl>
+    <div class="showcase" aria-hidden="true">
+      <div class="browser"><div class="dots"><i></i><i></i><i></i></div><img src="img/dashboard.jpg" alt=""></div>
+      <img class="mobile" src="img/m-dashboard.jpg" alt="">
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap split">
+    <div class="prose">
+      <p class="eyebrow">The problem</p>
+      <h2>Young people carry a lot, and say very little</h2>
+      <p>Many young people in Nigeria deal with exam pressure, family expectations, relationships and questions of faith and identity without anyone to talk to. Stigma makes it hard to speak up under your own name, professional help can feel out of reach, and general social media is not a safe place to be vulnerable.</p>
+      <p>The people who want to help, a small team of counsellors and peer supporters, had no private, organised way to reach them: just phone numbers passed around and chats spread across personal apps.</p>
+    </div>
+    <div class="callout">
+      <h3>Design goal</h3>
+      <p>Give young people a <strong>calm, anonymous</strong> place to check in with themselves, talk to peers and reach a counsellor, make the <strong>right level of help</strong> obvious at every moment, and be <strong>honest</strong> about who can see what and what the team can and can't offer.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Who it's for</p>
+    <h2>Three roles, and one team on call</h2>
+    <p class="prose">Most of the design work was about trust between these groups: what each one can see, and what each one is responsible for.</p>
+    <div class="people">
+      <article><p class="who">Members</p><h3>Teens &amp; young adults</h3><p>Sign up with a generated nickname like QuietRiver23. Check in, journal, post in rooms and book a counsellor, and choose if and when to reveal who they are.</p></article>
+      <article><p class="who">Counsellors</p><h3>The support team</h3><p>Accept sessions, chat privately with clients, and send each session's outcome and level of concern to the admins.</p></article>
+      <article><p class="who">Admins</p><h3>Safeguarding</h3><p>Manage roles and counsellor profiles, review counsellor reports and reported posts, and step in when someone may be at risk.</p></article>
+      <article><p class="who">Crisis line</p><h3>Two named people</h3><p>Samuel and Ifeoluwa's numbers sit on a public crisis page next to emergency services, with honest availability.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="part" id="design">
+  <div class="wrap">
+    <p class="num">Part one</p>
+    <h2>UI/UX design</h2>
+    <p>Designing a space that feels warm rather than clinical, routes people to the right kind of help, and never asks for more than someone is ready to share.</p>
+  </div>
+</div>
+
+<section style="padding-bottom:56px">
+  <div class="wrap">
+    <p class="eyebrow">The core flow</p>
+    <h2>From "how are you?" to the right kind of help</h2>
+    <p class="prose">The product isn't organised around features; it's organised around how someone feels right now. Every entry point leads to one of three levels of support, and the most urgent one is always one tap away.</p>
+    <ol class="flow">
+      <li><b>Check in</b><span>One tap on the dashboard: Awful, Low, Okay, Good or Great</span></li>
+      <li><b>A gentle reply</b><span>Low moods get a soft nudge towards support; good days get a gratitude prompt</span></li>
+      <li><b>Choose a path</b><span>Write privately, talk to peers, or book a counsellor</span></li>
+      <li><b>Urgent help</b><span>"Need Immediate Help?" is on every screen, signed in or not</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="screens">
+  <div class="wrap">
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Dashboard</span>
+        <h3>A wellness space, not a stats page</h3>
+        <ul>
+          <li>The first question is the one that matters: "How are you feeling today?" One tap logs it, with no forms.</li>
+          <li>Four actions phrased as needs (express my thoughts, talk to someone, connect with others, take a quiet moment) instead of feature names.</li>
+          <li>A rotating affirmation ("You are not alone", "One small step at a time") and a weekly emoji strip replace counts. No streaks, no scores.</li>
+        </ul>
+      </div>
+      <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>safespace2speak · Dashboard</em></div><img src="img/dashboard.jpg" alt="Dashboard greeting HopefulSunrise98 with an affirmation, a five-option mood check-in, four needs-based cards and a seven-day mood strip"></div><figcaption>The member dashboard</figcaption></figure>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Crisis support</span>
+        <h3>Three levels of urgency, one honest page</h3>
+        <ul>
+          <li>Split by how someone feels: in immediate danger (call 112), overwhelmed (call or text the team), or struggling but not urgent (book, journal, talk to peers).</li>
+          <li>It says plainly that the team are volunteers, not a 24-hour service, and when confidentiality might have to be broken. Trust comes from not over-promising.</li>
+          <li>Breathing exercises are optional, and two of the three avoid holding the breath, which can make anxiety worse for some people.</li>
+        </ul>
+      </div>
+      <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>safespace2speak · Crisis support</em></div><img src="img/crisis.jpg" alt="Crisis page with a red emergency services 112 card, two team contacts with an availability note, non-urgent options and an optional breathing exercise with three choices"></div><figcaption>Public crisis page, no account needed</figcaption></figure>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Support rooms</span>
+        <h3>Peer support with guard rails</h3>
+        <ul>
+          <li>Each room says what it is: peer support from other members, not professional advice, with the room guidelines one tap away.</li>
+          <li>If a draft mentions self-harm or suicide, a gentle note appears with 112 and the team's contacts. It never blocks the post or shames the writer.</li>
+          <li>Every post can be reported. "Someone may be at risk" is the first reason in the list, and those reports go to the top of the admin inbox.</li>
+        </ul>
+      </div>
+      <div>
+        <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Community · Anxiety Support</em></div><img src="img/community.jpg" alt="Anxiety Support room with a guidelines note, a draft post that triggered a gentle crisis note, and posts with report buttons"></div><figcaption>A crisis note appears while typing</figcaption></figure>
+        <figure class="shot" style="margin-top:22px"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Admin · Reported posts</em></div><img src="img/admin-reports.jpg" alt="Admin dashboard with a reported posts inbox; a post flagged as may be at risk is highlighted at the top, above a spam report"></div><figcaption>At-risk reports reach admins first</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Counselling</span>
+        <h3>Anonymous by default, personal by choice</h3>
+        <ul>
+          <li>Booking a counsellor opens a private chat with read receipts and file sharing. Only the two people in the conversation can open what's sent.</li>
+          <li>Members can reveal their identity to one counsellor, choosing exactly what to share (a first name, a phone number, a note), and can stop sharing at any time.</li>
+          <li>The counsellor sees a clear card reminding them the details are confidential. Nobody else, including other counsellors, sees them.</li>
+        </ul>
+      </div>
+      <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Counsellor view · Private conversation</em></div><img src="img/thread-counsellor.jpg" alt="Counsellor's view of a private conversation with a card showing the client chose to share the name Maya and a note, above the message thread"></div><figcaption>A client chose to share their name</figcaption></figure>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Wellness</span>
+        <h3>Reflection, not measurement</h3>
+        <ul>
+          <li>One mood scale in words everywhere. An early version showed "8/10" on the dashboard and five faces on the check-in; turning feelings into scores felt like a test.</li>
+          <li>Guided prompts ("What would you say to a friend feeling the way you do?") help with the blank-page problem.</li>
+          <li>Every entry can be edited or deleted, and a lock line says who can read it: only you, not counsellors or admins.</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="phone"><img src="img/m-wellness.jpg" alt="Wellness page on a phone with the mood check-in and weekly strip"><figcaption>Wellness on a phone</figcaption></figure>
+        <figure class="phone"><img src="img/m-dashboard.jpg" alt="Dashboard on a phone with mood check-in, needs cards, a compact Help button and bottom navigation"><figcaption>Bottom navigation</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Privacy</span>
+        <h3>Say exactly who can see what</h3>
+        <ul>
+          <li>The profile page spells it out for this person: what other members, counsellors and admins can see, based on their own anonymity setting.</li>
+          <li>Members can download everything the platform holds about them, or permanently delete their account, from the same page.</li>
+          <li>A plain-language privacy notice, terms and community guidelines describe what the code actually does.</li>
+        </ul>
+      </div>
+      <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>safespace2speak · Profile</em></div><img src="img/profile.jpg" alt="Profile page with account details, a Who can see what panel, password change, and Download my data and Delete my account buttons"></div><figcaption>Profile with privacy controls</figcaption></figure>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Iterating on feedback</p>
+    <h2>An outside review, and what changed</h2>
+    <p class="prose">After the first live version, an independent reviewer went through the platform and wrote a product and UX review. Its message was clear: keep the brand and the features, and put the effort into trust, clarity and safeguarding. I worked through it point by point.</p>
+    <div class="review" role="table" aria-label="Review findings and changes">
+      <div role="row"><p role="columnheader">The review said</p><p role="columnheader">What I changed</p></div>
+      <div role="row"><p role="cell">Verify homepage statistics and testimonials; clarify what "24/7" means.</p><p role="cell">Removed unverified numbers and placeholder quotes. Replaced them with "Who you'll talk to", separating peers, counsellors and crisis support, and an FAQ that says the website is open 24/7 but the team isn't.</p></div>
+      <div role="row"><p role="cell">The dashboard feels like a conventional dashboard.</p><p role="cell">Led with "How are you feeling today?", needs-based actions and a weekly mood strip; moved counts out.</p></div>
+      <div role="row"><p role="cell">Mood switches between five options and a score out of ten.</p><p role="cell">One word-based scale everywhere, shared from a single module.</p></div>
+      <div role="row"><p role="cell">Distinguish immediate danger, crisis and distress; avoid implying round-the-clock help.</p><p role="cell">Rebuilt the crisis page in three tiers with 112, honest availability and confidentiality limits.</p></div>
+      <div role="row"><p role="cell">Make reporting easy; establish moderation and escalation.</p><p role="cell">Report button on every post, an admin inbox with at-risk reports first, room guidelines and crisis prompts.</p></div>
+      <div role="row"><p role="cell">Explain anonymity; add data export and account deletion.</p><p role="cell">"Who can see what" on the profile and a privacy notice; one-click data download; password-confirmed deletion.</p></div>
+      <div role="row"><p role="cell">Bottom navigation on phones; check contrast and focus.</p><p role="cell">Added a bottom bar, a darker coral for text that passes WCAG AA, and a stronger focus outline.</p></div>
+      <div role="row"><p role="cell">Counsellor ratings should be genuine.</p><p role="cell">Removed the default 5.0 ratings; cards show specialties and whether they're taking new clients.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Visual system</p>
+    <h2>Soft enough to feel safe, clear enough to act on</h2>
+    <p class="prose">The logo, two people forming a heart, sets the tone: coral and sky on a calm, airy background, rounded shapes and friendly type. The challenge was keeping that softness without losing readability or making urgent actions look gentle.</p>
+    <div class="swatches">
+      <div class="swatch"><i style="background:#FE907B"></i><div><b>Coral</b>#FE907B · buttons, highlights</div></div>
+      <div class="swatch"><i style="background:#9BDBFD"></i><div><b>Sky</b>#9BDBFD · calm surfaces, focus</div></div>
+      <div class="swatch"><i style="background:#FAD6CB"></i><div><b>Heart peach</b>#FAD6CB · warmth, tags</div></div>
+      <div class="swatch"><i style="background:#102237"></i><div><b>Navy</b>#102237 · text, headings</div></div>
+    </div>
+    <div class="decisions">
+      <article><h3>Coral for buttons, a darker coral for words</h3><p>Brand coral on white fails contrast for text, so links and labels use a deeper coral that passes WCAG AA, while buttons keep the bright brand colour with dark text.</p></article>
+      <article><h3>Red is reserved for urgent help</h3><p>Only the "Need Immediate Help?" button, the emergency card and at-risk reports use red, so it always means "this is the urgent thing".</p></article>
+      <article><h3>Language that doesn't judge</h3><p>"Anonymous friend", "Okay is okay", "Not sure how to start? Tap one." The copy avoids clinical terms and never assumes how someone should feel.</p></article>
+      <article><h3>Motion that calms, and can be turned off</h3><p>Affirmations fade in word by word and the breathing circle grows slowly. All animation respects the device's reduced-motion setting.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="part" id="engineering">
+  <div class="wrap">
+    <p class="num">Part two</p>
+    <h2>Full-stack development</h2>
+    <p>A React app and an Express API on PostgreSQL, where privacy rules live on the server, files are never public, and the whole thing runs on free hosting.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Stack</p>
+    <h2>Small, proven tools, kept simple</h2>
+    <ul class="stack">
+      <li>React 19</li><li>Vite</li><li>React Router</li><li>Tailwind CSS 4</li><li>Node.js</li><li>Express 5</li><li>PostgreSQL</li><li>Socket.io</li><li>JWT &amp; bcrypt</li><li>Zod</li><li>S3-compatible storage</li><li>Neon</li><li>Render</li>
+    </ul>
+    <div class="arch">
+      <div>
+        <p class="layer">In the browser</p>
+        <h3>One React app, three roles</h3>
+        <ul><li>Navigation is built from the signed-in user's roles</li><li>Live chat, read receipts and inbox updates over a socket</li><li>Phone-first layouts with a bottom bar below the large breakpoint</li></ul>
+      </div>
+      <div>
+        <p class="layer">The API</p>
+        <h3>Every rule checked on the server</h3>
+        <ul><li>Each query is filtered by the user's id and role</li><li>Not-yours returns 404, so ids can't be probed</li><li>Input validated with Zod; sign-in and sign-up rate-limited</li></ul>
+      </div>
+      <div>
+        <p class="layer">Data &amp; files</p>
+        <h3>Postgres and a private bucket</h3>
+        <ul><li>12 tables with cascading deletes for account removal</li><li>Additive, re-runnable migrations</li><li>Attachments in object storage, streamed through permission checks</li></ul>
+      </div>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 960 250" role="img" aria-label="Diagram: the React app talks to one Express server over HTTPS and a socket; the server checks permissions, then reads Postgres on Neon and private files in an S3-compatible bucket">
+        <rect class="box" x="10" y="40" width="210" height="56" rx="10"/><text x="30" y="65" font-size="15" font-weight="700">React app</text><text class="sub" x="30" y="84">member · counsellor · admin</text>
+        <rect class="box" x="10" y="150" width="210" height="56" rx="10"/><text x="30" y="175" font-size="15" font-weight="700">Live chat</text><text class="sub" x="30" y="194">Socket.io, same login token</text>
+        <rect class="hl" x="340" y="85" width="240" height="76" rx="12"/><text class="hlt" x="362" y="117" font-size="16" font-weight="700">Express API</text><text class="hlt" x="362" y="140" font-size="12.5">permission check on every request</text>
+        <rect class="box" x="700" y="40" width="250" height="56" rx="10"/><text x="720" y="65" font-size="15" font-weight="700">PostgreSQL (Neon)</text><text class="sub" x="720" y="84">users, moods, posts, chats …</text>
+        <rect class="box" x="700" y="150" width="250" height="56" rx="10"/><text x="720" y="175" font-size="15" font-weight="700">Private bucket</text><text class="sub" x="720" y="194">attachments, never public</text>
+        <path class="ln" d="M220 68 C280 68 280 110 340 110"/><path class="ln" d="M220 178 C280 178 280 138 340 138"/>
+        <path class="ln" d="M580 110 C640 110 640 68 700 68"/><path class="ln" d="M580 138 C640 138 640 178 700 178"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Hard problems</p>
+    <h2>What I had to solve</h2>
+    <div class="problems">
+      <article>
+        <div><h3>Rebuilding a prototype into a product I own</h3><p class="hint">Supabase to Express</p></div>
+        <p>The first version was a no-code prototype on hosted auth and row-level security. I rewrote it as a React app with its own Express API: bcrypt and JWT for login, permission checks in the API in place of database policies, Socket.io in place of hosted realtime, and permission-checked downloads in place of public file links. That made every privacy rule explicit, testable and in one place.</p>
+      </article>
+      <article>
+        <div><h3>Moving databases without rewriting the app</h3><p class="hint">MySQL to PostgreSQL</p></div>
+        <p>The API was first written for MySQL. To move to PostgreSQL (and free hosting on Neon) without touching every route, I wrote a small database layer that keeps the old interface: it converts <code>?</code> placeholders, adds <code>RETURNING id</code> to inserts, and returns the same row counts. Routes changed only where SQL really differed.</p>
+      </article>
+      <article>
+        <div><h3>Anonymity that holds up everywhere</h3><p class="hint">One rule for names</p></div>
+        <p>Whether a counsellor sees a nickname, a display name or a name the client chose to share depends on three settings. That decision is written once, as a single SQL expression used by every query that shows a client's name, so the inbox, the chat, session lists and counsellor reports can't disagree or leak a name.</p>
+      </article>
+      <article>
+        <div><h3>Files only the two people can open</h3><p class="hint">Private object storage</p></div>
+        <p>Attachments are stored under random keys and never served directly. Every download goes through the API, which checks the person is in that conversation, then streams the file. A storage module switches between local disk in development and any S3-compatible bucket in production, and deleting an account removes its files too.</p>
+      </article>
+      <article>
+        <div><h3>Safeguarding built into the data</h3><p class="hint">Reports, reviews, limits</p></div>
+        <p>Counsellors file a report on each session with an outcome and a level of concern; admins see high concern first and editing sends a report back for review. Members can report posts once each, with at-risk reports sorted to the top. Sign-in, sign-up and password attempts are rate-limited, and the last admin can't delete their own account.</p>
+      </article>
+      <article>
+        <div><h3>Free hosting that still works</h3><p class="hint">Neon + Render</p></div>
+        <p>One Express service serves the API, the live chat and the built React app on Render's free tier, with Postgres on Neon. I made the connection code tolerant of quoted connection strings and made sure errors never print them, after a deploy log once exposed one. Schema changes ship as additive migrations run before each deploy.</p>
+      </article>
+    </div>
+    <div class="numbers">
+      <div><b>3</b><span>Roles, each with server-enforced permissions</span></div>
+      <div><b>12</b><span>PostgreSQL tables, with cascades for account deletion</span></div>
+      <div><b>5</b><span>Real-time events: messages, reads, inbox, identity, feedback</span></div>
+      <div><b>$0</b><span>Monthly hosting: Render and Neon free tiers</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="status">
+  <div class="wrap">
+    <p class="eyebrow" style="color:var(--coral)">Where it stands</p>
+    <h2>Live, and getting ready for a careful pilot</h2>
+    <p class="prose">The platform is live with the review's changes in place. The next steps are about people and process as much as code.</p>
+    <ul class="next">
+      <li><strong>Controlled pilot</strong><span>Open to a small group with the team on hand, and watch where people hesitate or drop off.</span></li>
+      <li><strong>Safeguarding process</strong><span>Agree who responds to at-risk reports and how fast, verify counsellor credentials, and review the privacy notice against Nigerian data protection law.</span></li>
+      <li><strong>Account safety</strong><span>Password reset by email, two-step sign-in for admins, and blocking and muting in rooms.</span></li>
+    </ul>
+    <div class="learned">
+      <p class="eyebrow" style="color:var(--coral)">What I learned</p>
+      <blockquote>On a platform like this, honesty is a design feature. Saying "we're not a 24-hour service", showing exactly who can see what, and removing numbers I couldn't back up did more for trust than any illustration.</blockquote>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Samuel Oluokun</span>
+    <a href="https://psalm623.github.io/#work">← More work</a>
+  </div>
+</footer>
+
+</body>
+</html>
