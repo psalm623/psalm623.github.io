@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akadah – UI/UX and full-stack development case study by Samuel Oluokun</title>
+<meta name="description" content="Case study: designing and building Akadah, a multi-tenant school management platform for Nigerian secondary schools, in Laravel, React and Postgres.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Case Study: Akadah, school management for Nigerian secondary schools">
+<meta property="og:description" content="UI/UX and full-stack case study by Samuel Oluokun: CBT, reviewed results, report cards, fees, boarding, payroll and a parent portal, with every school's data kept separate.">
+<meta property="og:url" content="https://psalm623.github.io/akadah-case-study/">
+<meta property="og:image" content="https://psalm623.github.io/akadah-case-study/img/overview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/akadah-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Palette follows the Akadah brand: Akadah Blue, Deep Navy, Gold */
+:root{
+  --ink:#0F1B33; --body:#3B4660; --muted:#647089;
+  --paper:#F5F8FE; --surface:#FFFFFF; --deep:#16264A;
+  --brand:#2F6FDE; --gold:#F5B83D; --soft:#E4EDFC; --line:#DCE5F5; --on-deep:#FFFFFF; --on-deep-muted:#BFD0F0;
+  --accent:#1B3F94;
+  color-scheme:light; box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#F2F6FF; --body:#C9D4EA; --muted:#93A2C0;
+    --paper:#0B1426; --surface:#121F3A; --deep:#07101F;
+    --soft:#1D2E52; --line:#223459; --accent:#8EB4FF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#F2F6FF; --body:#C9D4EA; --muted:#93A2C0;
+  --paper:#0B1426; --surface:#121F3A; --deep:#07101F;
+  --soft:#1D2E52; --line:#223459; --accent:#8EB4FF; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--body);font:400 1.0625rem/1.65 "Public Sans","Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{color:var(--ink);margin:0;line-height:1.1;letter-spacing:-0.015em;font-weight:800}
+p{margin:0 0 1em}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.prose{max-width:64ch}
+
+.hero{background:linear-gradient(135deg,#2F6FDE 0%,#1B3F94 55%,#16264A 100%);color:var(--on-deep);padding:56px 0 0;overflow:hidden;position:relative}
+.back{display:inline-block;color:var(--on-deep-muted);text-decoration:none;font-size:.95rem;margin-bottom:36px}
+.back:hover{color:var(--on-deep)}
+.byline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.95rem;color:var(--on-deep-muted);margin-bottom:28px}
+.byline strong{color:var(--on-deep);font-weight:600}
+.chip{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:#16264A;border-radius:999px;padding:4px 12px}
+.brandrow{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.brandrow img{width:52px;height:52px;border-radius:14px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.brandrow span{font-weight:800;font-size:1.3rem;letter-spacing:-.01em}
+.hero h1{color:var(--on-deep);font-size:clamp(2.4rem,6vw,4.4rem);max-width:16ch;letter-spacing:-0.03em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lede{font-size:clamp(1.1rem,1.6vw,1.3rem);color:var(--on-deep-muted);max-width:58ch;margin:24px 0 32px}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:44px}
+.jump a{text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px;background:var(--gold);color:#16264A}
+.jump a.ghost{background:transparent;color:var(--on-deep);border:1.5px solid rgba(255,255,255,.45)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.18);margin:0}
+.facts div{padding:20px 20px 24px 0}
+.facts dt{font-size:.85rem;color:var(--on-deep-muted);margin-bottom:4px}
+.facts dd{margin:0;color:var(--on-deep);font-weight:600}
+.showcase{position:relative;margin-top:36px;display:flex;justify-content:center;align-items:flex-end;gap:0}
+.browser{background:#0E1830;border-radius:14px 14px 0 0;padding:10px 10px 0;box-shadow:0 30px 80px rgba(0,0,0,.45);width:min(860px,100%)}
+.browser .dots{display:flex;gap:6px;padding:2px 4px 10px}
+.browser .dots i{width:10px;height:10px;border-radius:50%;background:#3A4A6E}
+.browser img{border-radius:6px 6px 0 0}
+.showcase .mobile{position:absolute;right:max(0px,calc(50% - 520px));bottom:0;width:min(210px,24vw);border-radius:26px 26px 0 0;border:7px solid #0E1830;border-bottom:0;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+
+section{padding:88px 0}
+section h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin-bottom:24px;max-width:26ch}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.callout{background:var(--surface);border-left:4px solid var(--gold);padding:24px 28px;border-radius:0 12px 12px 0}
+.callout h3{font-size:1.15rem;margin-bottom:8px}
+.callout p:last-child{margin:0}
+
+.part{background:var(--deep);color:var(--on-deep);padding:56px 0}
+.part h2{color:var(--on-deep);margin:0;max-width:none}
+.part p{color:var(--on-deep-muted);margin:12px 0 0;max-width:62ch}
+.part .num{font-weight:700;font-size:.85rem;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
+.people article{background:var(--surface);border-radius:16px;padding:22px;border:1px solid var(--line)}
+.people h3{font-size:1.08rem;margin-bottom:6px}
+.people .who{font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.people p{margin:0;font-size:.96rem}
+
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:36px;counter-reset:step}
+.flow li{list-style:none;padding:18px 18px 0 0;border-top:3px solid var(--brand);position:relative}
+.flow li:last-child{border-top-color:var(--gold)}
+.flow b{display:block;color:var(--ink);font-size:1.02rem;margin-bottom:4px}
+.flow span{font-size:.94rem}
+.flow li::before{counter-increment:step;content:counter(step);position:absolute;top:-15px;left:0;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font:700 .8rem/26px "Public Sans",sans-serif;text-align:center}
+.flow li:last-child::before{background:var(--gold);color:#16264A}
+
+.screens{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.feature{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.feature:first-of-type{border-top:0}
+.feature:nth-of-type(even){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.feature:nth-of-type(even) .copy{order:2}
+.tag{display:inline-block;font-size:.85rem;font-weight:700;color:#16264A;background:var(--gold);border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.feature h3{font-size:clamp(1.4rem,2.4vw,1.85rem);margin-bottom:16px}
+.feature ul{padding-left:1.1em;margin:0}
+.feature li{margin-bottom:8px}
+.shot{margin:0}
+.shot .frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(22,38,74,.16);background:#fff}
+.shot .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#EEF2F9;border-bottom:1px solid #DCE5F5}
+.shot .bar i{width:9px;height:9px;border-radius:50%;background:#C5D0E4}
+.shot .bar em{font-style:normal;font-size:.78rem;color:#647089;margin-left:8px}
+.pair{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:end}
+.phone{margin:0}
+.phone img{border-radius:24px;border:6px solid #0E1830;box-shadow:0 24px 60px rgba(22,38,74,.22)}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:12px;text-align:center}
+
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:32px 0}
+.swatch{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.swatch i{display:block;height:96px}
+.swatch div{padding:12px 14px;font-size:.9rem}
+.swatch b{display:block;color:var(--ink)}
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:40px}
+.decisions article{padding-top:20px;border-top:2px solid var(--gold)}
+.decisions h3{font-size:1.2rem;margin-bottom:8px}
+.decisions p{margin:0}
+
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 32px;padding:0;list-style:none}
+.stack li{font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:8px;background:var(--soft);color:var(--ink)}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);margin-top:32px}
+.arch > div{padding:24px;border-left:1px solid var(--line)}
+.arch > div:first-child{border-left:0}
+.arch h3{font-size:1.05rem;margin-bottom:10px}
+.arch ul{margin:0;padding-left:1.1em;font-size:.95rem}
+.arch li{margin-bottom:6px}
+.arch .layer{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.diagram{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram text{font-family:"Public Sans",sans-serif;fill:var(--ink)}
+.diagram .sub{fill:var(--muted);font-size:12px}
+.diagram .box{fill:var(--soft);stroke:var(--line)}
+.diagram .hl{fill:var(--brand)}
+.diagram .hlt{fill:#fff}
+.diagram .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
+.problems{display:grid;margin-top:36px}
+.problems article{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;padding:26px 0;border-top:1px solid var(--line)}
+.problems h3{font-size:1.15rem}
+.problems .hint{font-size:.85rem;color:var(--muted);margin-top:6px}
+.problems p{margin:0}
+code{font:500 .88em ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:5px;color:var(--ink)}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:40px}
+.numbers div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.numbers b{display:block;font-size:2rem;color:var(--ink);letter-spacing:-.02em}
+.numbers span{font-size:.92rem}
+
+.status{background:var(--deep);color:var(--on-deep)}
+.status h2{color:var(--on-deep)}
+.status p{color:var(--on-deep-muted)}
+.next{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.next li{border-top:2px solid var(--gold);padding-top:16px}
+.next strong{display:block;font-weight:800;font-size:1.15rem;line-height:1.2;color:var(--on-deep);margin-bottom:6px}
+.next span{color:var(--on-deep-muted);font-size:.98rem}
+.learned{margin-top:64px;padding-top:40px;border-top:1px solid rgba(255,255,255,.14)}
+.learned blockquote{margin:0;font-weight:600;font-size:clamp(1.2rem,2.2vw,1.6rem);line-height:1.5;color:var(--on-deep);max-width:44ch}
+
+footer{padding:40px 0 56px;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+@media (max-width:860px){
+  .split,.feature,.feature:nth-of-type(even),.decisions,.problems article,.arch,.pair{grid-template-columns:1fr;gap:28px}
+  .people,.numbers,.facts,.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:1fr;gap:26px}
+  .arch{gap:0}.arch > div{border-left:0;border-top:1px solid var(--line)}.arch > div:first-child{border-top:0}
+  .problems article{gap:8px}
+  .feature:nth-of-type(even) .copy{order:0}
+  .next{grid-template-columns:1fr}
+  section{padding:64px 0}
+  .showcase .mobile{display:none}
+  .pair .phone{max-width:260px;margin:0 auto}
+}
+@media (max-width:520px){.people,.numbers{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+  .showcase{animation:rise .9s cubic-bezier(.2,.7,.2,1) .15s both}
+  @keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="https://psalm623.github.io/#work">← Back to portfolio</a>
+    <div class="byline"><span class="chip">UI/UX design</span><span class="chip">Full-stack development</span><span><strong>Samuel Oluokun</strong> · Case study</span></div>
+    <div class="brandrow"><img src="img/akadah-mark.svg" alt=""><span>Akadah</span></div>
+    <h1>Your whole school, <em>one simple portal</em></h1>
+    <p class="lede">Akadah is a school management platform for Nigerian secondary schools. I designed and built it end to end: computer-based tests, CAs and exams reviewed by HODs before results go out, report cards with suggested comments, lesson notes, attendance, fees with online payment, timetables, boarding, buses, the library, staff payroll and a portal for parents. Each school gets its own web address, its own branding and its own private database.</p>
+    <div class="jump">
+      <a href="#design">Read the design story</a>
+      <a class="ghost" href="#engineering">Read the engineering story</a>
+    </div>
+    <dl class="facts">
+      <div><dt>My role</dt><dd>Product designer &amp; full-stack developer</dd></div>
+      <div><dt>Platform</dt><dd>Web app (desktop and mobile), Windows exam centre</dd></div>
+      <div><dt>Audience</dt><dd>School leaders, teachers, bursars, students, parents</dd></div>
+      <div><dt>Status</dt><dd>Built and tested, preparing first schools</dd></div>
+    </dl>
+    <div class="showcase" aria-hidden="true">
+      <div class="browser"><div class="dots"><i></i><i></i><i></i></div><img src="img/overview.jpg" alt=""></div>
+      <img class="mobile" src="img/parent-home.jpg" alt="">
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap split">
+    <div class="prose">
+      <p class="eyebrow">The problem</p>
+      <h2>Results reach parents before anyone checks them</h2>
+      <p>In most Nigerian secondary schools, a term's work lives in exercise books, Excel files and WhatsApp groups. Teachers type scores into spreadsheets, someone compiles them into report cards at the end of term, and errors (a missing CA, a score typed into the wrong column, an exam that was never moderated) are often found by parents, not by the school.</p>
+      <p>Fees are tracked in a separate ledger, lesson notes are handed in on paper and rarely checked, and boarding houses keep their own registers. School leaders have no single view of how the term is going.</p>
+    </div>
+    <div class="callout">
+      <h3>Design goal</h3>
+      <p>Put the whole school in <strong>one place</strong>, build the school's own <strong>checks</strong> into the workflow so mistakes are caught before a parent sees them, and keep every screen simple enough for staff who are not confident with computers.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Who it's for</p>
+    <h2>Nine roles, each seeing only what they need</h2>
+    <p class="prose">A school is a hierarchy. Getting the permissions right was as much a design problem as a technical one: every role gets its own navigation, built from what that person actually does in a week.</p>
+    <div class="people">
+      <article><p class="who">Leadership</p><h3>Admin, principal &amp; VP</h3><p>Set up the session, see the school at a glance, approve exams and payroll, and publish results when every class is ready.</p></article>
+      <article><p class="who">Oversight</p><h3>Heads of department</h3><p>Review exam questions and lesson notes for their subjects, and send them back with comments when something is wrong.</p></article>
+      <article><p class="who">Classroom</p><h3>Teachers</h3><p>Set CAs and CBTs, enter scores, submit weekly lesson notes and take the class register. Many are also parents at the school.</p></article>
+      <article><p class="who">Finance</p><h3>Bursar</h3><p>Raise invoices, record payments, follow up on debts and run the monthly staff payroll for the admin to approve.</p></article>
+      <article><p class="who">Boarding</p><h3>House parents</h3><p>Manage rooms and beds, sign exeats and take the evening bed check.</p></article>
+      <article><p class="who">Learners</p><h3>Students</h3><p>Take tests on a computer or phone, see released scores, timetables and report cards. Sign in with their admission number.</p></article>
+      <article><p class="who">Home</p><h3>Parents</h3><p>See every child in one place: results, attendance, fees, bus and hostel. Pay fees online and get alerts by email and SMS.</p></article>
+      <article><p class="who">Owner</p><h3>Proprietor</h3><p>Owns several schools and sees fees, results and attendance across all of them from one dashboard.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="part" id="design">
+  <div class="wrap">
+    <p class="num">Part one</p>
+    <h2>UI/UX design</h2>
+    <p>Turning a school's paper processes, and the checks that usually get skipped, into calm, role-based screens that work on a laptop in the staff room and a phone at home.</p>
+  </div>
+</div>
+
+<section style="padding-bottom:56px">
+  <div class="wrap">
+    <p class="eyebrow">The core flow</p>
+    <h2>From test to parent, with a check at every step</h2>
+    <p class="prose">The most important journey in the product is a score's path from the classroom to a report card. I mapped how schools are supposed to work (HOD moderation, VP sign-off) and made each step a real gate in the software rather than a rule people remember.</p>
+    <ol class="flow">
+      <li><b>Teacher sets</b><span>A CA or exam, as a CBT or a paper test</span></li>
+      <li><b>HOD reviews</b><span>Approves the questions or sends them back with notes</span></li>
+      <li><b>Students sit it</b><span>CBTs are marked automatically; paper scores are entered</span></li>
+      <li><b>School checks</b><span>A readiness screen flags missing scores and CAs that don't add up</span></li>
+      <li><b>Parents see it</b><span>Only after results are published, class by class</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="screens">
+  <div class="wrap">
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Dashboard</span>
+        <h3>Tell leaders what needs attention today</h3>
+        <ul>
+          <li>Six numbers answer "how is the term going?": students, lesson notes submitted, exams approved, results published, fees collected and attendance.</li>
+          <li>Below them, plain-language alerts say what to do next: "3 class registers not taken today", "Only 10% of this term's fees collected".</li>
+          <li>Each role gets its own home: a teacher sees their classes, a student sees tests open now, a parent sees each child.</li>
+        </ul>
+      </div>
+      <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>demo.akadah.com · School admin</em></div><img src="img/overview.jpg" alt="School admin dashboard with six stat cards (students, lesson notes, exams approved, results published, fees collected, attendance) and alerts about lesson notes waiting for review, registers not taken and fees collected"></div><figcaption>School admin dashboard</figcaption></figure>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Results</span>
+        <h3>Make "is this class ready?" a single screen</h3>
+        <ul>
+          <li>Before publishing, the readiness tab lists every subject with its teacher, CAs, exam approval and missing scores.</li>
+          <li>Problems are written as sentences next to the subject ("CAs add up to 20 of 40 marks", "1 student has no exam score"), not as error codes.</li>
+          <li>If a score changes after processing, a warning asks the admin to process again before parents can see a stale result.</li>
+        </ul>
+      </div>
+      <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Results · Readiness &amp; publishing</em></div><img src="img/results.jpg" alt="Results readiness screen for JSS1 A listing Basic Science, English and Mathematics with teacher, CAs, approved exam status, missing exam scores and notes, and a warning that scores changed after processing"></div><figcaption>Results readiness and publishing</figcaption></figure>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Report cards</span>
+        <h3>Write 40 comments in minutes, not evenings</h3>
+        <ul>
+          <li>Form teachers and principals write a comment for every student each term. Akadah suggests one from the student's own results, mentioning the subject that needs most attention.</li>
+          <li>Suggestions sit under each empty box; one click uses it, and teachers are free to edit. "Fill empty with suggestions" does a whole class at once.</li>
+          <li>The finished report card follows the layout Nigerian schools already use: scores, grades, positions, class averages, behaviour and skills ratings, in the school's colours.</li>
+        </ul>
+      </div>
+      <div>
+        <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Results · Comments</em></div><img src="img/report-comments.jpg" alt="Report card comments screen with a suggested comment under each student's form teacher and principal comment boxes"></div><figcaption>Suggested comments</figcaption></figure>
+        <figure class="shot" style="margin-top:22px"><div class="frame"><img src="img/report-card.jpg" alt="Printed report card for Fatima Sule with subject scores, grades, positions, attendance, grading key, affective and psychomotor ratings, and comments"></div><figcaption>The report card PDF, in the school's colours</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">CBT</span>
+        <h3>A test screen that can't lose an answer</h3>
+        <ul>
+          <li>One question at a time with large tap targets, a question map on the side and a timer that stays visible.</li>
+          <li>"All answers saved" in the header reassures students on unreliable connections; answers are saved as they're chosen, so a dropped connection or a refresh loses nothing.</li>
+          <li>For schools with poor internet, the same screens run from one lab computer with no internet at all (see the engineering story).</li>
+        </ul>
+      </div>
+      <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Student · Mathematics CA 2 (CBT)</em></div><img src="img/cbt.jpg" alt="Computer-based test screen with a question, four options, previous and next buttons, a question map and a 19:59 timer"></div><figcaption>Computer-based test</figcaption></figure>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Parents &amp; students</span>
+        <h3>Designed for the phone first</h3>
+        <ul>
+          <li>Most parents will only ever use Akadah on a phone, so the parent home is a card per child with the outstanding fees and one bold action: "Pay school fees".</li>
+          <li>Everything else about the child is one tap away as a row of plain-word buttons: Report cards, Scores, Attendance, Timetable, Hostel, School bus.</li>
+          <li>Parents sign in with their phone number and students with their admission number, because many don't have an email address they check.</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="phone"><img src="img/parent-home.jpg" alt="Parent home on a phone showing two children, each with fees outstanding, a Pay school fees button and links to report cards, scores, attendance, timetable, fees, bus or hostel and library"><figcaption>Parent</figcaption></figure>
+        <figure class="phone"><img src="img/student-mobile.jpg" alt="Student home on a phone with tests open now, scores released, fees outstanding and a Mathematics CA ready to start"><figcaption>Student</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">Boarding &amp; payroll</span>
+        <h3>Optional modules that feel native</h3>
+        <ul>
+          <li>Schools switch on only what they need. Boarding, transport, the library and payroll appear in the menu only when switched on, so a day school never sees hostel screens.</li>
+          <li>The evening bed check is one row per boarder with four buttons. Boarders on an approved exeat are marked automatically, and nothing saves until every boarder is accounted for.</li>
+          <li>Payroll mirrors how bursars already work: a draft month to check, PAYE and pension worked out under the 2026 tax bands, then admin approval and a bank schedule to upload.</li>
+        </ul>
+      </div>
+      <div>
+        <figure class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Boarding · Bed check</em></div><img src="img/bedcheck.jpg" alt="Bed check for Livingstone House listing four boarders with In bed, Absent, Exeat and Sick bay buttons; one is marked exeat automatically"></div><figcaption>Evening bed check</figcaption></figure>
+        <figure class="shot" style="margin-top:22px"><div class="frame"><div class="bar"><i></i><i></i><i></i><em>Payroll · November 2026</em></div><img src="img/payroll-run.jpg" alt="Draft payroll for November 2026 with totals for staff, gross pay, net pay and employer pension, and a row per staff member with PAYE, pension, deductions, net pay and bank"></div><figcaption>Monthly payroll draft</figcaption></figure>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Visual system</p>
+    <h2>Akadah stays in the background; the school is the brand</h2>
+    <p class="prose">Schools in Nigeria are proud of their identity, so each school's portal shows its own name, logo and colour on every screen, report card, receipt and email. Akadah appears only as a small "Powered by Akadah" line. The interface is built from neutral greys and one school colour, so any brand colour a school picks still looks right.</p>
+    <div class="swatches">
+      <div class="swatch"><i style="background:#2F6FDE"></i><div><b>Akadah Blue</b>#2F6FDE · platform, marketing</div></div>
+      <div class="swatch"><i style="background:#16264A"></i><div><b>Deep Navy</b>#16264A · headings, dark surfaces</div></div>
+      <div class="swatch"><i style="background:#F5B83D"></i><div><b>Gold</b>#F5B83D · highlights</div></div>
+      <div class="swatch"><i style="background:#7B1E2B"></i><div><b>School colour</b>e.g. Demo College maroon · each school's portal</div></div>
+    </div>
+    <div class="decisions">
+      <article><h3>One colour, generated into a full scale</h3><p>A school picks a single brand colour. The app generates the lighter and darker shades it needs for buttons, highlights and selected states, and checks that white text on it stays readable.</p></article>
+      <article><h3>Plain words over jargon</h3><p>Buttons say what happens ("Save bed check", "Pay school fees"), statuses are words ("Approved", "Draft"), and empty states explain what will appear there. No acronyms the staff room wouldn't use.</p></article>
+      <article><h3>Status colours carry meaning</h3><p>Green is done, amber needs attention, red is a problem, blue is information. The same rule runs across results, fees, attendance and bed checks, so staff learn it once.</p></article>
+      <article><h3>Dark mode for late nights</h3><p>Teachers enter scores at night. Every screen has a dark theme that follows the phone's setting, built from the same colour tokens.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="part" id="engineering">
+  <div class="wrap">
+    <p class="num">Part two</p>
+    <h2>Full-stack development</h2>
+    <p>A multi-tenant Laravel API and React app where every school's data lives in its own Postgres schema, permissions are enforced on the server, and money is never a floating-point number.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Stack</p>
+    <h2>Boring, proven tools, used carefully</h2>
+    <ul class="stack">
+      <li>Laravel 13 (PHP)</li><li>React 19</li><li>TypeScript</li><li>Vite</li><li>Tailwind CSS</li><li>PostgreSQL</li><li>stancl/tenancy</li><li>Redis</li><li>Laravel queues &amp; scheduler</li><li>Paystack &amp; Flutterwave</li><li>PDF generation</li><li>Node.js (exam centre)</li><li>PHPUnit</li><li>Playwright</li>
+    </ul>
+    <div class="arch">
+      <div>
+        <p class="layer">In the browser</p>
+        <h3>One React app, every school</h3>
+        <ul><li>The school is worked out from the web address, then its name, colour, logo and switched-on modules load first</li><li>Navigation is built per role and per module</li><li>Works the same on desktop and phone</li></ul>
+      </div>
+      <div>
+        <p class="layer">The API</p>
+        <h3>Rules live on the server</h3>
+        <ul><li>Each request is tied to one school's database schema</li><li>Role and module middleware on every route</li><li>Workflow gates (review, approval, publishing) enforced in services, not in the UI</li></ul>
+      </div>
+      <div>
+        <p class="layer">In the background</p>
+        <h3>Jobs &amp; schedules</h3>
+        <ul><li>Email and SMS sent from a queue in each school's name</li><li>Scheduled reminders (registers, lesson notes, bed checks) run per school</li><li>Payment webhooks verified and matched to invoices</li></ul>
+      </div>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 960 250" role="img" aria-label="Diagram: two school web addresses reach one Laravel API, which connects each request to that school's own Postgres schema; a central schema holds the list of schools">
+        <rect class="box" x="10" y="40" width="210" height="56" rx="10"/><text x="30" y="65" font-size="15" font-weight="700">kings.akadah.com</text><text class="sub" x="30" y="84">King's College portal</text>
+        <rect class="box" x="10" y="150" width="210" height="56" rx="10"/><text x="30" y="175" font-size="15" font-weight="700">demo.akadah.com</text><text class="sub" x="30" y="194">Demo College portal</text>
+        <rect class="hl" x="340" y="85" width="240" height="76" rx="12"/><text class="hlt" x="362" y="117" font-size="16" font-weight="700">Laravel API</text><text class="hlt" x="362" y="140" font-size="12.5">identifies the school by domain</text>
+        <rect class="box" x="700" y="10" width="250" height="56" rx="10"/><text x="720" y="35" font-size="15" font-weight="700">central schema</text><text class="sub" x="720" y="54">schools, domains, modules</text>
+        <rect class="box" x="700" y="96" width="250" height="56" rx="10"/><text x="720" y="121" font-size="15" font-weight="700">tenant_kings schema</text><text class="sub" x="720" y="140">students, results, fees …</text>
+        <rect class="box" x="700" y="182" width="250" height="56" rx="10"/><text x="720" y="207" font-size="15" font-weight="700">tenant_demo schema</text><text class="sub" x="720" y="226">students, results, fees …</text>
+        <path class="ln" d="M220 68 C280 68 280 110 340 110"/><path class="ln" d="M220 178 C280 178 280 138 340 138"/>
+        <path class="ln" d="M580 110 C640 110 640 38 700 38"/><path class="ln" d="M580 123 L700 124"/><path class="ln" d="M580 138 C640 138 640 210 700 210"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Hard problems</p>
+    <h2>What I had to solve</h2>
+    <div class="problems">
+      <article>
+        <div><h3>No school can ever see another school's data</h3><p class="hint">Schema-per-tenant isolation</p></div>
+        <p>Each school has its own Postgres schema, and the API switches to it from the request's domain before any controller runs. Queued jobs and scheduled commands loop over schools and run inside each one, so an SMS or reminder can never pick up another school's records. Uploaded files and the cache are separated per school too.</p>
+      </article>
+      <article>
+        <div><h3>Exams in schools without reliable internet</h3><p class="hint">Offline exam centre</p></div>
+        <p>I built a small Node.js server, packaged as a Windows installer, that runs on one lab computer. It downloads upcoming tests and class lists while online, but never the correct answers. Students take tests over the lab network on the same React screens, and finished attempts upload when the internet returns, where the main server marks them. If a student also sat the test online, the online attempt wins.</p>
+      </article>
+      <article>
+        <div><h3>Money that always adds up</h3><p class="hint">Integer kobo arithmetic</p></div>
+        <p>Every amount (fees, part payments, discounts, PAYE, pension) is stored and calculated in kobo as integers through a single <code>Money</code> helper. Payroll applies the 2026 Nigeria Tax Act bands to annual taxable income and rounds once, so payslips, totals and the bank schedule always agree to the kobo.</p>
+      </article>
+      <article>
+        <div><h3>Workflows people can't skip</h3><p class="hint">Server-side state machines</p></div>
+        <p>Exams move from draft to submitted to approved; results move from processed to published; payroll moves from draft to approved to paid. Each change is checked on the server against the user's role and the current state, so hiding a button is never the only protection. Editing a score after processing marks the class as stale until it's processed again.</p>
+      </article>
+      <article>
+        <div><h3>Modules that switch on per school</h3><p class="hint">Feature gating end to end</p></div>
+        <p>Boarding, transport, library, payroll and the exam centre are optional. A module must be included in the school's plan and switched on by the school; route middleware enforces both, and the API tells the React app which modules are live so menus, dashboards and notifications adapt without separate builds.</p>
+      </article>
+      <article>
+        <div><h3>Notifications that reach parents</h3><p class="hint">Queued email and SMS</p></div>
+        <p>Events like published results, fee receipts, absences and a missing boarder at bed check go out through one notifier. Each school chooses which events send email, SMS or both, messages go out in the school's name, and duplicate alerts are suppressed with a per-event key.</p>
+      </article>
+    </div>
+    <div class="numbers">
+      <div><b>217</b><span>Backend tests (PHPUnit), run on every change</span></div>
+      <div><b>31</b><span>End-to-end browser tests (Playwright), desktop and mobile</span></div>
+      <div><b>9</b><span>Roles, each with server-enforced permissions</span></div>
+      <div><b>1</b><span>Command to deploy and migrate every school's database</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="status">
+  <div class="wrap">
+    <p class="eyebrow" style="color:var(--gold)">Where it stands</p>
+    <h2>Built, tested and ready for its first schools</h2>
+    <p class="prose">The platform runs end to end with a full demo school, a marketing site and a proposal for schools. The next steps are about real classrooms.</p>
+    <ul class="next">
+      <li><strong>Pilot schools</strong><span>Onboard the first schools, import their students and staff, and train each role.</span></li>
+      <li><strong>Watch a full term</strong><span>Follow one term from first CA to published report cards and measure where staff get stuck.</span></li>
+      <li><strong>Mobile apps</strong><span>Wrap the parent and student experience as installable apps with push notifications.</span></li>
+    </ul>
+    <div class="learned">
+      <p class="eyebrow" style="color:var(--gold)">What I learned</p>
+      <blockquote>The best feature in a school system isn't a screen, it's a check. Designing the approval steps the school already believes in, and making the software enforce them, did more for trust than any dashboard.</blockquote>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Samuel Oluokun</span>
+    <a href="https://psalm623.github.io/#work">← More work</a>
+  </div>
+</footer>
+
+</body>
+</html>
